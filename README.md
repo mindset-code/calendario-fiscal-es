@@ -100,9 +100,15 @@ proximos(date.today(), dias=30, modelos=["303", "111"])
 
 ## Festivos autonómicos y locales
 
-La biblioteca conoce los **diez festivos nacionales** del artículo 37.2 del
-Estatuto de los Trabajadores. No conoce los de tu comunidad ni los de tu
-municipio, porque se fijan cada año y en cada sitio. Se inyectan:
+La biblioteca conoce los **diez festivos nacionales**: nueve de fecha fija más
+el Viernes Santo. De ellos, solo cuatro los reserva la ley por su nombre —el
+artículo 37.2 del Estatuto de los Trabajadores fija como fiestas de ámbito
+nacional el Año Nuevo, el 1 de mayo, el 12 de octubre y la Natividad del
+Señor—; los otros cinco se repiten como nacionales en el calendario laboral que
+se publica cada año en el BOE.
+
+No conoce los de tu comunidad ni los de tu municipio, porque se fijan cada año y
+en cada sitio. Se inyectan:
 
 ```python
 plazo(Modelo.M303, 2026, Periodo.T1, festivos_extra={date(2026, 9, 11)})
@@ -126,7 +132,8 @@ o algún plazo se han movido.
 
 - [Calendario del contribuyente](https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente.html) — Sede Electrónica de la AEAT
 - Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común, artículo 30.5 — traslado al siguiente día hábil
-- Real Decreto Legislativo 2/2015 (Estatuto de los Trabajadores), artículo 37.2 — festivos nacionales
+- Real Decreto Legislativo 2/2015 (Estatuto de los Trabajadores), artículo 37.2 — las cuatro fiestas de ámbito nacional que reserva la ley
+- Calendario laboral publicado cada año en el BOE — los cinco festivos nacionales restantes
 
 ## Contribuir
 

@@ -1,15 +1,16 @@
 """Días hábiles y festivos nacionales de España.
 
 El artículo 30.5 de la Ley 39/2015, de 1 de octubre, del Procedimiento
-Administrativo Común, dispone que cuando el último día del plazo sea sábado,
-domingo o inhábil, el plazo se entiende prorrogado al primer día hábil
-siguiente. Este módulo implementa esa regla.
+Administrativo Común, dispone que «cuando el último día del plazo sea inhábil,
+se entenderá prorrogado al primer día hábil siguiente». Los sábados y los
+domingos son inhábiles por el apartado 2 del mismo artículo. Este módulo
+implementa esa regla.
 
-ALCANCE: solo festivos NACIONALES, los del artículo 37.2 del Estatuto de los
-Trabajadores. **No incluye festivos autonómicos ni locales**, que se fijan cada
-año por cada comunidad y ayuntamiento. Si tu caso depende de uno, pásalo en
-``festivos_extra``: la biblioteca no puede saberlo y prefiere que lo digas tú
-antes que devolverte una fecha equivocada con aire de certeza.
+ALCANCE: solo festivos NACIONALES. **No incluye festivos autonómicos ni
+locales**, que se fijan cada año por cada comunidad y ayuntamiento. Si tu caso
+depende de uno, pásalo en ``festivos_extra``: la biblioteca no puede saberlo y
+prefiere que lo digas tú antes que devolverte una fecha equivocada con aire de
+certeza.
 """
 
 from __future__ import annotations
@@ -26,8 +27,16 @@ __all__ = [
     "siguiente_habil",
 ]
 
-#: Festivos nacionales de fecha fija (mes, día), art. 37.2 del Estatuto de los
-#: Trabajadores. El Viernes Santo es móvil y se calcula aparte.
+#: Festivos nacionales de fecha fija (mes, día). El Viernes Santo es móvil y se
+#: calcula aparte.
+#:
+#: De estos, solo cuatro los reserva la ley por su nombre: el artículo 37.2 del
+#: Estatuto de los Trabajadores fija como fiestas de ámbito nacional el Año
+#: Nuevo, el 1 de mayo, el 12 de octubre y la Natividad del Señor. Los otros
+#: cinco se repiten como nacionales en el calendario laboral que se publica cada
+#: año en el BOE, y una comunidad autónoma puede sustituir alguno por una fiesta
+#: propia. Para un plazo administrativo eso no cambia el resultado: si una
+#: comunidad sustituye uno, su reemplazo entra por ``festivos_extra``.
 FESTIVOS_NACIONALES_FIJOS: tuple[tuple[int, int, str], ...] = (
     (1, 1, "Año Nuevo"),
     (1, 6, "Epifanía del Señor"),
