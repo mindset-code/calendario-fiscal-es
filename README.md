@@ -1,37 +1,46 @@
 # calendario-fiscal-es
 
-**Cuándo vence cada modelo de la AEAT, calculado en Python y sin dependencias.**
+**When every Spanish tax form is due, computed in Python with zero dependencies.**
 
 [![tests](https://github.com/mindset-code/calendario-fiscal-es/actions/workflows/tests.yml/badge.svg)](https://github.com/mindset-code/calendario-fiscal-es/actions/workflows/tests.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
-[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
-[![Dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](pyproject.toml)
 
-Si tu aplicación factura, contabiliza o avisa a clientes en España, en algún
-momento alguien escribe a mano que el 303 vence «el 20». Y entonces llega un 20
-que cae en sábado, o el cuarto trimestre, que no vence el 20 sino el 30, o el
-cliente que domicilia y necesita presentar cinco días antes. Esta biblioteca
-calcula esas fechas.
+> 🇬🇧 English · 🇪🇸 [Versión en español](README.es.md)
+
+![calendario-fiscal-es](docs/portada.png)
+
+If your software invoices, does bookkeeping or sends reminders in Spain,
+sooner or later somebody hardcodes that *modelo 303* is due "on the 20th".
+Then a 20th falls on a Saturday. Then Q4 turns out to be due on the 30th, not
+the 20th. Then a client pays by direct debit and has to file five days earlier.
+This library computes those dates.
 
 ```python
 from datetime import date
 from calendario_fiscal_es import proximos
 
 for p in proximos(date(2026, 8, 30), dias=45):
-    print(p.fin, f"Modelo {p.modelo}", p.periodo, f"({p.dias_restantes(date(2026, 8, 30))} días)")
+    print(p.fin, f"modelo {p.modelo}", p.periodo, f"({p.dias_restantes(date(2026, 8, 30))} days)")
 ```
 
-## Instalación
+## Install
 
 ```bash
 pip install git+https://github.com/mindset-code/calendario-fiscal-es
 ```
 
-Python 3.9 o superior. Cero dependencias: solo `datetime`, `enum` y
-`dataclasses` de la biblioteca estándar. Entra en un proyecto ya montado sin
-discutir con las versiones de nadie.
+Python 3.9+. Zero dependencies — only `datetime`, `enum` and `dataclasses` from
+the standard library.
 
-## Un plazo concreto
+Verify the install without writing code:
+
+```bash
+calendario-fiscal-es autocomprobar
+```
+
+## One deadline
 
 ```python
 from calendario_fiscal_es import Modelo, Periodo, plazo
@@ -39,51 +48,61 @@ from calendario_fiscal_es import Modelo, Periodo, plazo
 p = plazo(Modelo.M303, ejercicio=2026, periodo=Periodo.T1)
 
 p.inicio             # date(2026, 4, 1)
-p.fin                # vencimiento real, ya trasladado a día hábil
-p.fin_nominal        # date(2026, 4, 20) — la fecha antes de trasladar
-p.fin_domiciliacion  # date(2026, 4, 15) — cinco días naturales antes
-p.trasladado         # True si el 20 cayó en sábado, domingo o festivo
+p.fin                # the real due date, already shifted to a business day
+p.fin_nominal        # date(2026, 4, 20) — before shifting
+p.fin_domiciliacion  # date(2026, 4, 15) — five calendar days earlier
+p.trasladado         # True if the 20th fell on a weekend or a holiday
 p.dias_restantes(date(2026, 4, 2))
 p.vigente(date(2026, 4, 10))
 ```
 
-El **ejercicio** es el periodo declarado, no el año en que se presenta. El
-cuarto trimestre de 2026 se presenta en enero de 2027, pero su ejercicio
-es 2026:
+**`ejercicio` is the period being declared, not the year you file it.** Q4 of
+2026 is filed in January 2027, but its `ejercicio` is 2026:
 
 ```python
 plazo(Modelo.M303, 2026, Periodo.T4).fin_nominal   # date(2027, 1, 30)
 ```
 
-## Las trampas que resuelve
+## From the command line
 
-Cada una está cubierta por un test:
+```console
+$ calendario-fiscal-es proximos --dias 15
+$ calendario-fiscal-es plazo 303 2026 --periodo 4T
+$ calendario-fiscal-es --json ejercicio 2026 --modelo 303
+```
 
-- **El cuarto trimestre no cierra el mismo día para todos.** El 111 y el 115
-  vencen el **20 de enero**; el 303 y el 130, el **30**. Es la confusión más
-  repetida en las hojas de cálculo de un despacho.
-- **Si el vencimiento cae en sábado, domingo o festivo, se traslada** al
-  siguiente hábil (art. 30.5 de la Ley 39/2015). Incluye el Viernes Santo, que
-  se calcula con el algoritmo de Meeus/Jones/Butcher.
-- **Domiciliar acorta el plazo cinco días naturales**, y solo aplica a las
-  autoliquidaciones: una informativa como el 347 o el 390 no domicilia nada, así
-  que ahí `fin_domiciliacion` es `None` en lugar de una fecha falsa.
-- **La campaña de Renta no se extrapola.** Sus fechas las fija cada año una
-  orden ministerial. Pedir un ejercicio no verificado lanza `AnioNoVerificado`
-  en vez de devolver una fecha inventada con aire de certeza.
+Everything the library computes is reachable without writing Python, and
+`--json` makes it composable. Full reference: [docs/cli.md](docs/cli.md).
 
-## Modelos cubiertos
+## The traps it handles
 
-| Periodicidad | Modelos |
+Each one is covered by a test:
+
+- **Q4 does not close on the same day for everyone.** 111 and 115 are due on
+  **20 January**; 303 and 130, on the **30th**. The most repeated confusion in
+  a firm's spreadsheet.
+- **A due date on a weekend or holiday moves** to the next business day
+  (article 30.5, Ley 39/2015). Good Friday included, computed with the
+  Meeus/Jones/Butcher algorithm.
+- **Direct debit shortens the deadline by five calendar days**, and only for
+  self-assessments. An informational return like 347 or 390 debits nothing, so
+  its `fin_domiciliacion` is `None` instead of a fake date.
+- **The Personal Income Tax campaign is never extrapolated.** Its dates are set
+  each year by a ministerial order. Asking for an unverified year raises
+  `AnioNoVerificado` instead of returning a confident-looking invention.
+
+## Coverage
+
+| Cadence | Models |
 | :--- | :--- |
-| Trimestral, cierre el día 20 | 111, 115, 123 |
-| Trimestral, 4T hasta el día 30 | 303, 130, 131, 349 |
-| Resúmenes anuales de enero | 390, 190, 180, 184, 193 |
-| Anuales, otros meses | 347 (febrero), 720 y 721 (marzo), 232 (noviembre) |
-| Impuesto sobre Sociedades | 200 (julio), 202 (abril, octubre, diciembre) |
-| Campaña | 100 — Renta, solo ejercicios verificados |
+| Quarterly, closes on the 20th | 111, 115, 123 |
+| Quarterly, Q4 until the 30th | 303, 130, 131, 349 |
+| January annual summaries | 390, 190, 180, 184, 193 |
+| Annual, other months | 347 (February), 720 and 721 (March), 232 (November) |
+| Corporate Income Tax | 200 (July), 202 (April, October, December) |
+| Campaign | 100 — Personal Income Tax, verified years only |
 
-## Todo un ejercicio de una vez
+## A whole year at once
 
 ```python
 from calendario_fiscal_es import plazos_del_ejercicio
@@ -92,54 +111,65 @@ for p in plazos_del_ejercicio(2026):
     print(p)
 ```
 
-Y para avisar solo de lo tuyo:
+And to warn about your own forms only:
 
 ```python
 proximos(date.today(), dias=30, modelos=["303", "111"])
 ```
 
-## Festivos autonómicos y locales
+## Regional and local holidays
 
-La biblioteca conoce los **diez festivos nacionales**: nueve de fecha fija más
-el Viernes Santo. De ellos, solo cuatro los reserva la ley por su nombre —el
-artículo 37.2 del Estatuto de los Trabajadores fija como fiestas de ámbito
-nacional el Año Nuevo, el 1 de mayo, el 12 de octubre y la Natividad del
-Señor—; los otros cinco se repiten como nacionales en el calendario laboral que
-se publica cada año en el BOE.
-
-No conoce los de tu comunidad ni los de tu municipio, porque se fijan cada año y
-en cada sitio. Se inyectan:
+The library knows the **ten national holidays**: nine fixed dates plus Good
+Friday. It does not know your region's or your town's, because those are set
+every year and in every place. Inject them:
 
 ```python
 plazo(Modelo.M303, 2026, Periodo.T1, festivos_extra={date(2026, 9, 11)})
 ```
 
-Preferimos pedírtelos a devolverte una fecha equivocada que parezca correcta.
+Asking you is better than handing back a wrong date that looks right.
 
-## Alcance
+## Documentation
 
-Esto calcula **fechas**. No rellena modelos, no calcula cuotas y no presenta
-nada ante la Agencia Tributaria. Para la huella encadenada que VERI\*FACTU
-exige a los sistemas de facturación, ver
-[verifactu-huella](https://github.com/mindset-code/pyverifactu-huella).
+| Page | What is in it |
+|---|---|
+| [Getting started](docs/getting-started.md) | install, first deadline, the `ejercicio` trap |
+| [Deadlines](docs/deadlines.md) | how a rule becomes a date; the Q4 divergence |
+| [Business days](docs/business-days.md) | article 30.5, the ten holidays, Good Friday |
+| [Command line](docs/cli.md) | every subcommand with real output |
+| [Integration](docs/integration.md) | cron reminders, an .ics feed, caching |
+| [FAQ](docs/faq.md) | the questions that come back |
 
-**No es asesoramiento fiscal.** Los plazos son los del calendario del
-contribuyente vigente al escribir esto; contrasta con la fuente oficial antes de
-apoyar en ellos una obligación real, y comprueba cada año si la campaña de Renta
-o algún plazo se han movido.
+A runnable end-to-end example lives in
+[`examples/agenda_fiscal.py`](examples/agenda_fiscal.py): a full year's agenda,
+a reminder pass, regional holidays and an iCalendar export. The test suite runs
+it, so it cannot rot.
 
-## Fuentes
+## Scope
 
-- [Calendario del contribuyente](https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente.html) — Sede Electrónica de la AEAT
-- Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común, artículo 30.5 — traslado al siguiente día hábil
-- Real Decreto Legislativo 2/2015 (Estatuto de los Trabajadores), artículo 37.2 — las cuatro fiestas de ámbito nacional que reserva la ley
-- Calendario laboral publicado cada año en el BOE — los cinco festivos nacionales restantes
+This computes **dates**. It does not fill in forms, compute amounts, or file
+anything with the Spanish Tax Agency. For the chained hash VERI\*FACTU requires
+of billing systems, see
+[pyverifactu-huella](https://github.com/mindset-code/pyverifactu-huella).
 
-## Contribuir
+**This is not tax advice.** The deadlines are those of the taxpayer calendar in
+force at the time of writing; check the official source before resting a real
+obligation on them, and check each year whether the Personal Income Tax
+campaign or any deadline has moved.
 
-Los fallos y las propuestas van a [issues](https://github.com/mindset-code/calendario-fiscal-es/issues).
-Si envías un cambio de fechas, acompáñalo del enlace a la fuente oficial y de un
-test: aquí una fecha mal puesta le cuesta un recargo a alguien.
+## Sources
+
+- [Calendario del contribuyente](https://sede.agenciatributaria.gob.es/Sede/ayuda/calendario-contribuyente.html) — Spanish Tax Agency
+- Ley 39/2015, article 30.5 — extension to the next business day
+- Real Decreto Legislativo 2/2015 (Workers' Statute), article 37.2 — the four national holidays reserved by law
+- The labour calendar published in the BOE each year — the remaining five national holidays
+
+## Contributing
+
+Bugs and proposals go to
+[issues](https://github.com/mindset-code/calendario-fiscal-es/issues). If you
+send a change to a date, bring the link to the official source and a test: a
+wrong date here costs somebody a surcharge. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 git clone https://github.com/mindset-code/calendario-fiscal-es
@@ -148,12 +178,12 @@ pip install -e ".[dev]"
 pytest -v
 ```
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
 
 ---
 
-<sub>Mantenido por <a href="https://github.com/mindset-code">Mindset &amp; Code</a>. Si necesitas
-automatizar avisos de vencimiento, conciliación o facturación en un sistema que
-ya está en marcha, escribe a contacto@mindset-code.com.</sub>
+<sub>Maintained by <a href="https://github.com/mindset-code">Mindset &amp; Code</a>. If you need
+to automate deadline reminders, reconciliation or invoicing inside a system
+that is already running, write to contacto@mindset-code.com.</sub>

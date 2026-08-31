@@ -12,16 +12,16 @@ from datetime import date
 from enum import Enum
 
 __all__ = [
-    "Modelo",
-    "Periodo",
-    "Regla",
-    "REGLAS",
     "CAMPANAS_RENTA",
     "CON_DOMICILIACION",
     "DIAS_DOMICILIACION",
-    "ModeloDesconocido",
-    "PeriodoNoAplicable",
+    "REGLAS",
     "AnioNoVerificado",
+    "Modelo",
+    "ModeloDesconocido",
+    "Periodo",
+    "PeriodoNoAplicable",
+    "Regla",
 ]
 
 DIAS_DOMICILIACION = 5
@@ -92,7 +92,7 @@ class Regla:
     347, el Impuesto sobre Sociedades…).
     """
 
-    __slots__ = ("mes_inicio", "dia_inicio", "mes_fin", "dia_fin", "desplazamiento")
+    __slots__ = ("desplazamiento", "dia_fin", "dia_inicio", "mes_fin", "mes_inicio")
 
     def __init__(
         self,

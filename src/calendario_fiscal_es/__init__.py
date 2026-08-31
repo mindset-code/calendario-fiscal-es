@@ -30,18 +30,19 @@ from .modelos import (
 __version__ = "0.1.0"
 
 __all__ = [
-    "AnioNoVerificado",
     "CAMPANAS_RENTA",
     "CON_DOMICILIACION",
     "DIAS_DOMICILIACION",
     "FESTIVOS_NACIONALES_FIJOS",
+    "REGLAS",
+    "AnioNoVerificado",
     "Modelo",
     "ModeloDesconocido",
     "Periodo",
     "PeriodoNoAplicable",
     "Plazo",
-    "REGLAS",
     "Regla",
+    "__version__",
     "domingo_de_pascua",
     "es_habil",
     "festivos_nacionales",
@@ -50,5 +51,4 @@ __all__ = [
     "proximos",
     "siguiente_habil",
     "viernes_santo",
-    "__version__",
 ]

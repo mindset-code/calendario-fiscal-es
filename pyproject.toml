@@ -22,7 +22,10 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.6"]
+
+[project.scripts]
+calendario-fiscal-es = "calendario_fiscal_es.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/mindset-code/calendario-fiscal-es"
@@ -34,3 +37,20 @@ packages = ["src/calendario_fiscal_es"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["calendario_fiscal_es"]
+branch = true
+
+[tool.coverage.report]
+# El bloque `if __name__ == "__main__"` no se ejecuta bajo pytest por
+# definicion, y excluirlo evita perseguir una linea que nunca cubre nadie.
+exclude_lines = ["pragma: no cover", 'if __name__ == .__main__.:']
+show_missing = true
+
+[tool.ruff]
+line-length = 90
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]

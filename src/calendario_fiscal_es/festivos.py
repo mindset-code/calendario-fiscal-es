@@ -15,16 +15,16 @@ certeza.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import date, timedelta
-from typing import Iterable
 
 __all__ = [
     "FESTIVOS_NACIONALES_FIJOS",
     "domingo_de_pascua",
-    "viernes_santo",
-    "festivos_nacionales",
     "es_habil",
+    "festivos_nacionales",
     "siguiente_habil",
+    "viernes_santo",
 ]
 
 #: Festivos nacionales de fecha fija (mes, día). El Viernes Santo es móvil y se
@@ -82,7 +82,10 @@ def festivos_nacionales(anio: int) -> dict[date, str]:
     presupone aquí: para un plazo administrativo lo que importa es que el día
     sea inhábil, y un domingo ya lo es.
     """
-    dias = {date(anio, mes, dia): nombre for mes, dia, nombre in FESTIVOS_NACIONALES_FIJOS}
+    dias = {
+        date(anio, mes, dia): nombre
+        for mes, dia, nombre in FESTIVOS_NACIONALES_FIJOS
+    }
     dias[viernes_santo(anio)] = "Viernes Santo"
     return dias
 
