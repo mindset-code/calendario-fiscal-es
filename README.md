@@ -121,7 +121,7 @@ Preferimos pedírtelos a devolverte una fecha equivocada que parezca correcta.
 Esto calcula **fechas**. No rellena modelos, no calcula cuotas y no presenta
 nada ante la Agencia Tributaria. Para la huella encadenada que VERI\*FACTU
 exige a los sistemas de facturación, ver
-[verifactu-huella](https://github.com/mindset-code/verifactu-huella).
+[verifactu-huella](https://github.com/mindset-code/pyverifactu-huella).
 
 **No es asesoramiento fiscal.** Los plazos son los del calendario del
 contribuyente vigente al escribir esto; contrasta con la fuente oficial antes de
