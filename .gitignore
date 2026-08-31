@@ -8,3 +8,6 @@ build/
 *.egg-info/
 .coverage
 htmlcov/
+
+# --- Artefactos de pruebas y estilo (no se versionan) ---
+.ruff_cache/
